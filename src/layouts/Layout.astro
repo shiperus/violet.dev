@@ -1,8 +1,18 @@
 ---
 import '../styles/tokens.css';
 import Header from '../components/Header.astro';
-interface Props { title: string; back?: boolean }
-const { title, back = false } = Astro.props;
+interface Props { title: string; description: string; image?: string; imageAlt?: string; back?: boolean }
+const {
+  title,
+  description,
+  image = '/og-home.png',
+  imageAlt = 'Calvyn Julian, Android Engineer: Android, engineered for real-world scale.',
+  back = false,
+} = Astro.props;
+
+// Link previews need full addresses (https://...), not just /og-home.png
+const pageUrl = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image, Astro.site);
 ---
 <!doctype html>
 <html lang="en">
@@ -14,6 +24,17 @@ const { title, back = false } = Astro.props;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+
+    {/* The card shown when the link is shared on LinkedIn, WhatsApp, Slack, X... */}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="violet.dev" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={pageUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <Header back={back}/>
