@@ -17,7 +17,13 @@ const { Content } = await render(project);        // the Project details as HTML
 const name = data.title.split(' — ')[0];       // "Spike — crypto tracker" -> "Spike"
 const meta = [categoryLabels[data.category], data.status, data.year].filter(Boolean);
 ---
-<Layout title={`${name} · violet.dev`} back>
+<Layout
+  title={`${name} · violet.dev`}
+  description={data.summary}
+  image={data.cover ?? undefined}
+  imageAlt={data.cover ? data.coverAlt : undefined}
+  back
+>
   <article>
     <div class="intro">
       <p class="meta">
