@@ -1,0 +1,46 @@
+roles:
+  - company: Tokopedia
+    title: Senior Software Engineer, Android
+    start: Jul 2020
+    end: Aug 2026
+    note: Tokopedia is now part of ByteDance’s e-commerce business in Indonesia.
+    highlights:
+      - >-
+        Led the shop page’s migration to ByteDance’s analytics infrastructure as
+        part of Tokopedia’s move onto ByteDance’s global platform: done in under
+        a year with minimal user-facing downtime, enabling full GMV tracking.
+      - >-
+        Led the shop-page revamp and designed its new architecture, then owned
+        it end to end: reusable widgets, a faster data-fetching flow and a
+        recommendation-based sort.
+      - >-
+        Piloted a React-based hybrid cross-platform framework on a low-traffic
+        page behind an A/B test, with native library support for wider adoption.
+      - >-
+        Built developer tooling: a CI gate that blocks PRs lowering test
+        coverage, an IntelliJ plugin for dynamic feature module setup, and
+        auto-copied crash traces.
+      - >-
+        Used AI-assisted tools to fix a shop-page memory leak and to ramp up
+        fast on a TikTok-originated codebase for Tokopedia Lite’s immersive
+        video feed.
+  - company: Tokopedia
+    title: Software Engineer, Android
+    start: Jul 2019
+    end: Jul 2020
+    highlights:
+      - >-
+        Built and maintained merchant-facing features with design, backend and
+        product teams.
+      - >-
+        Contributed to the first shop-page revamp and improved the seller app’s
+        UX.
+  - company: Bahaso.com
+    title: Android Developer
+    start: Mar 2017
+    end: Jun 2019
+    highlights:
+      - >-
+        Rewrote the Android app and added speech recognition and Midtrans card
+        payments.
+      - Cut app size by introducing Android App Bundle.

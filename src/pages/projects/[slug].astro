@@ -1,0 +1,148 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { categoryLabels } from '../../lib/categories';
+
+// Makes one page per project that has Project details text: spike.mdoc -> /projects/spike
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data, body }) => !data.draft && Boolean(body?.trim()));
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props { project: CollectionEntry<'projects'> }
+const { project } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);        // the Project details as HTML
+
+const name = data.title.split(' — ')[0];       // "Spike — crypto tracker" -> "Spike"
+const meta = [categoryLabels[data.category], data.status, data.year].filter(Boolean);
+---
+<Layout title={`${name} · violet.dev`} back>
+  <article>
+    <div class="intro">
+      <p class="meta">
+        <span class="accent">Project</span>
+        {meta.map((item) => <><span>·</span><span>{item}</span></>)}
+      </p>
+      <h1>{name}</h1>
+      <p class="lead">{data.intro || data.summary}</p>
+      {(data.github || data.demo) && (
+        <div class="row">
+          {data.github && <a class="button primary" href={data.github}>View on GitHub</a>}
+          {data.demo && <a class="button" href={data.demo}>Demo</a>}
+        </div>
+      )}
+    </div>
+
+    {data.facts.length > 0 && (
+      <dl>
+        {data.facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
+      </dl>
+    )}
+
+    {data.screenshots.some((shot) => shot.image) && (
+      <div class="shots">
+        {data.screenshots.filter((shot) => shot.image).map((shot) => (
+          <figure>
+            <button type="button" class="zoom" aria-label={`View larger: ${shot.caption || 'screenshot'}`}>
+              <img src={shot.image} alt={shot.caption} loading="lazy" />
+            </button>
+            {shot.caption && <figcaption>{shot.caption}</figcaption>}
+          </figure>
+        ))}
+      </div>
+    )}
+
+    <div class="content"><Content /></div>
+
+    <a class="back" href="/#projects">← Back to all projects</a>
+  </article>
+
+  {/* The bigger preview. Hidden until a screenshot is clicked. */}
+  <dialog id="preview" aria-label="Screenshot preview">
+    <button type="button" class="close" aria-label="Close preview">×</button>
+    <img alt="" />
+  </dialog>
+</Layout>
+
+<script>
+  // Runs in the browser: clicking a screenshot shows it in the preview; clicking anywhere (or Esc) closes it.
+  const preview = document.querySelector<HTMLDialogElement>('#preview')!;
+  const previewImage = preview.querySelector('img')!;
+
+  document.querySelectorAll<HTMLButtonElement>('.zoom').forEach((button) => {
+    button.addEventListener('click', () => {
+      const image = button.querySelector('img')!;
+      previewImage.src = image.src;
+      previewImage.alt = image.alt;
+      preview.showModal();
+    });
+  });
+  preview.addEventListener('click', () => preview.close());
+</script>
+
+<style>
+  article { max-width: 896px; margin: 0 auto; padding: 56px 0 96px; display: flex; flex-direction: column; gap: 56px; }
+  h1, p { margin: 0; }
+
+  .intro { display: flex; flex-direction: column; gap: 20px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--font-mono); font-size: 13px; line-height: normal; color: var(--muted); }
+  .accent { color: var(--accent); }
+  h1 { font-size: clamp(38px, 6vw, 56px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.05; }
+  .lead { font-size: 20px; line-height: 1.55; color: #BCB5CB; max-width: 760px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* the 1px gaps let the border color show through as divider lines */
+  dl {
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    line-height: normal;
+  }
+  dl div { background: var(--surface); padding: 18px 20px; }
+  dt { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  dd { margin: 6px 0 0; font-size: 15px; }
+
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 16px; }
+  figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  img { width: 100%; box-sizing: border-box; border: 1px solid var(--border); border-radius: 20px; }
+  figcaption { font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-align: center; }
+
+  .zoom { display: block; padding: 0; border: 0; border-radius: 20px; background: none; cursor: zoom-in; }
+  .zoom img { display: block; }
+  .zoom:hover img { border-color: #463E58; }
+  .zoom:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  #preview { padding: 0; border: 0; background: none; max-width: none; max-height: none; cursor: zoom-out; }
+  #preview::backdrop { background: rgb(8 6 12 / 0.88); }
+  #preview img { display: block; width: auto; max-width: 92vw; max-height: 92vh; }
+  .close {
+    position: fixed; top: 16px; right: 16px; width: 44px; height: 44px;
+    border: 1px solid var(--border); border-radius: 999px;
+    background: var(--surface); color: var(--text); font-size: 24px; line-height: 1; cursor: pointer;
+  }
+
+  /* phones: one row you swipe sideways; 70% width lets the next screenshot peek in */
+  @media (max-width: 640px) {
+    .shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+    figure { flex: 0 0 70%; scroll-snap-align: start; }
+  }
+
+  /* :global = also style the HTML that comes from the Project details text */
+  .content { font-size: 17px; line-height: 1.7; color: #BCB5CB; overflow-wrap: anywhere; }
+  .content :global(h2) { margin: 56px 0 14px; font-size: 28px; font-weight: 600; line-height: normal; color: var(--text); }
+  .content :global(h3) { margin: 28px 0 8px; font-size: 18px; font-weight: 600; line-height: normal; color: var(--text); }
+  .content :global(p) { margin: 0 0 14px; }
+  .content :global(ul), .content :global(ol) { margin: 0 0 14px; padding-left: 20px; }
+  .content :global(img) { max-width: 100%; border-radius: 12px; }
+  .content :global(pre) { overflow-x: auto; }
+  .content :global(article > :first-child) { margin-top: 0; }
+  .content :global(article > :last-child) { margin-bottom: 0; }
+
+  .back { font-size: 16px; }
+</style>

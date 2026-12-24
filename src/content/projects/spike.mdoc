@@ -1,0 +1,70 @@
+---
+title: Spike — crypto price monitoring
+category: android
+summary: >-
+  Real-time crypto prices over WebSocket, cached in Room so the data is still
+  there offline. Built with Clean Architecture and MVI using Kotlin.
+stack:
+  - Kotlin
+  - Compose
+  - Room
+  - WorkManager
+cover: /projects/spike/cover.png
+coverAlt: Spike app screenshots
+status: Open source
+github: https://github.com/shiperus/Spike
+agentBuilt: false
+featured: true
+draft: false
+order: 1
+intro: >-
+  A crypto price monitor with real-time prices, price charts, search and daily
+  watchlist notification. No account, API key or backend needed
+year: '2026'
+facts:
+  - label: Platform
+    value: Android
+  - label: Stack
+    value: >-
+      Kotlin, Compose, XML Views, Coroutines/Flow, Hilt, Room, WebSocket,
+      WorkManager
+  - label: Status
+    value: Finished, source on GitHub
+screenshots:
+  - image: /projects/spike/screenshots/0/image.gif
+    caption: App Demo
+  - image: /projects/spike/screenshots/1/image.png
+    caption: Detail Page
+  - image: /projects/spike/screenshots/2/image.png
+    caption: Search Page
+  - image: /projects/spike/screenshots/3/image.png
+    caption: Watchlist Page
+---
+## Why I built it
+
+I wanted to build an app around real-time data, and a price monitor was a natural fit. I chose crypto because public APIs provide live prices without an API key, so the app needs no backend of its own. I also wanted it to stay useful offline, so the data is cached on the device.
+
+## Architecture
+
+Clean Architecture and MVI, split by feature: home, detail, search and watchlist. Screens send intents to a ViewModel and get back a single UI state.
+
+1. Screen: Home uses XML Views; Detail, Search and Watchlist use Compose
+1. ViewModel: combines cached data with live prices
+1. UseCase: one action each
+1. Repository: fetches from the APIs and saves to Room
+
+Live prices arrive over a Binance WebSocket and are shown on top of the cached data. Once a day, a WorkManager job refreshes the watchlist and posts a local notification.
+
+## Key decisions
+
+### No backend
+
+The app talks directly to public APIs and keeps everything else on the device, so there's no server to host or maintain.
+
+### Live prices stay in memory first
+
+Prices for 100+ coins can change many times a second. Writing each one to the database would be wasteful, so live prices are held in memory and the screen updates at most twice a second. They're saved to Room when you leave the screen, so the latest prices are still there offline. If the connection drops, the app reconnects by itself, waiting longer after each failed attempt.
+
+### WorkManager for daily watchlist update
+
+Daily watchlist update run as scheduled background work and fire local notifications, so they survive app restarts without a push server.
