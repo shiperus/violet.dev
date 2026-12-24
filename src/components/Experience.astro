@@ -1,0 +1,68 @@
+---
+import { getExperience, getProfile } from '../lib/content';
+const { roles } = await getExperience();
+const profile = await getProfile();
+---
+<section id="experience">
+  <div class="intro">
+    <span class="label">01 / Experience</span>
+    <h2>Where I've worked</h2>
+    {profile.linkedin && <a href={profile.linkedin}>Full profile on LinkedIn →</a>}
+  </div>
+
+  <ol class="timeline">
+    {roles.map((role) => (
+      <li class="role">
+        <div class="top">
+          <h3>{role.title} · {role.company}</h3>
+          <span class="dates">{role.start} – {role.end}</span>
+        </div>
+        {role.note && <p class="note">{role.note}</p>}
+        {role.highlights.length > 0 && (
+          <ul>
+            {role.highlights.map((item) => <li>{item}</li>)}
+          </ul>
+        )}
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  section { padding: 40px 0 96px; display: flex; flex-wrap: wrap; gap: 56px; line-height: normal; }
+  h2, h3, p { margin: 0; }
+
+  .intro { flex: 1 1 300px; display: flex; flex-direction: column; gap: 14px; font-size: 15px; }
+  h2 { font-size: 40px; font-weight: 600; }
+
+  /* the vertical line is this list's left border */
+  .timeline {
+    flex: 999 1 600px;
+    min-width: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid #352F43;
+  }
+  .role { position: relative; padding: 0 0 44px 32px; display: flex; flex-direction: column; gap: 10px; }
+  .role:last-child { padding-bottom: 0; }
+
+  /* the dot, drawn on top of the line */
+  .role::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 6px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #463E58;
+  }
+  .role:first-child::before { background: var(--accent); }
+
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  h3 { font-size: 22px; font-weight: 600; }
+  .dates { font-family: var(--font-mono); font-size: 13px; color: var(--muted); }
+  .note { font-size: 14px; line-height: 1.6; color: var(--muted); }
+  ul { margin: 0; padding-left: 18px; font-size: 16px; line-height: 1.65; color: #BCB5CB; }
+</style>

@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from './ProjectCard.astro';
+
+// Only featured, non-draft projects, lowest "order" first.
+const projects = (await getCollection('projects', ({ data }) => data.featured && !data.draft))
+  .sort((a, b) => a.data.order - b.data.order);
+
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'android', label: 'Android' },
+  { id: 'ai', label: 'AI & automation' },
+  { id: 'game', label: 'Games' },
+// Hide filters that have no projects.
+].filter(({ id }) => id === 'all' || projects.some((project) => project.data.category === id));
+---
+<section id="projects">
+  <div class="top">
+    <div class="heading">
+      <span class="label">02 / Projects</span>
+      <h2>Things I've built</h2>
+    </div>
+    {/* "All" plus one category is not worth filtering */}
+    {filters.length > 2 && (
+      <div class="filters" role="group" aria-label="Filter projects">
+        {filters.map((filter) => (
+          <button type="button" data-filter={filter.id} aria-pressed={filter.id === 'all' ? 'true' : 'false'}>
+            {filter.label}
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div class="grid">
+    {projects.map((project) => <ProjectCard project={project} />)}
+  </div>
+</section>
+
+<script>
+  // Runs in the browser: clicking a filter hides the cards of other categories.
+  const buttons = document.querySelectorAll<HTMLButtonElement>('#projects [data-filter]');
+  const cards = document.querySelectorAll<HTMLElement>('#projects [data-category]');
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const selected = button.dataset.filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      cards.forEach((card) => {
+        card.hidden = selected !== 'all' && card.dataset.category !== selected;
+      });
+    });
+  });
+</script>
+
+<style>
+  section { padding: 48px 0 96px; display: flex; flex-direction: column; gap: 36px; }
+  .top { display: flex; flex-wrap: wrap; gap: 20px; align-items: end; justify-content: space-between; }
+  .heading { display: flex; flex-direction: column; gap: 10px; }
+  h2 { margin: 0; font-size: 40px; font-weight: 600; line-height: normal; letter-spacing: -0.01em; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid #352F43;
+    border-radius: 999px;
+    background: transparent;
+    color: #CBC5D8;
+    font: 500 14px Inter, sans-serif;
+    cursor: pointer;
+  }
+  button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+
+  /* as many 520px+ columns as fit: two on desktop, one on phones */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 24px; }
+</style>

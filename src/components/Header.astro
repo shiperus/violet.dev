@@ -1,0 +1,38 @@
+---
+import { getProfile } from '../lib/content';
+const profile = await getProfile();
+
+// back: show only "← All projects" (used on project pages)
+interface Props { back?: boolean }
+const { back = false } = Astro.props;
+---
+<header>
+  <a class="logo" href="/">violet<span>.</span>dev</a>
+  {back ? <a class="back" href="/#projects">← All projects</a> : (
+    <nav>
+      <a href="/#experience">Experience</a>
+      <a href="/#projects">Projects</a>
+      <a href="/#contact">Contact</a>
+      {profile.cv && <a class="cv" href={profile.cv} download="Calvyn_Julian_CV.pdf">Download CV</a>}
+    </nav>
+  )}
+</header>
+
+<style>
+  header {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 32px;
+    display: flex;            /* like a Row */
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .logo { font-family: var(--font-mono); font-weight: 500; color: var(--text); }
+  .logo span { color: var(--accent); }
+  nav { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; font-size: 15px; }
+  .back { font-size: 15px; min-height: 44px; display: inline-flex; align-items: center; }
+  nav a { color: #CBC5D8; }
+  nav .cv { padding: 10px 18px; border: 1px solid #352F43; border-radius: 8px; color: var(--text); }
+</style>

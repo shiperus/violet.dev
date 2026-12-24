@@ -1,0 +1,69 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { categoryLabels } from '../lib/categories';
+interface Props { project: CollectionEntry<'projects'> }
+const { id, body, data: project } = Astro.props.project;
+
+// Only link to the detail page when the Project details field has text.
+const projectUrl = body?.trim() ? `/projects/${id}` : null;
+---
+<article data-category={project.category}>
+  {project.cover
+    ? <img class="cover" src={project.cover} alt={project.coverAlt} loading="lazy" />
+    : <div class="cover">{project.coverAlt}</div>}
+
+  <div class="body">
+    <div class="meta">
+      <span class="category">{categoryLabels[project.category]}</span>
+      {project.status && <><span>·</span><span>{project.status}</span></>}
+      {project.agentBuilt && <><span>·</span><span class="badge">Agent-built</span></>}
+    </div>
+    <h3>{projectUrl ? <a class="title" href={projectUrl}>{project.title}</a> : project.title}</h3>
+    <p class="summary">{project.summary}</p>
+    {project.stack.length > 0 && <p class="stack">{project.stack.join(' · ')}</p>}
+    {(project.github || project.demo) && (
+      <div class="links">
+        {project.github && <a href={project.github}>{projectUrl ? 'GitHub' : 'GitHub →'}</a>}
+        {project.demo && <a href={project.demo}>{projectUrl ? 'Demo' : 'Demo →'}</a>}
+      </div>
+    )}
+  </div>
+</article>
+
+<style>
+  article {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  article[hidden] { display: none; }
+
+  .cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: #1D1927;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .body { padding: 28px; display: flex; flex-direction: column; gap: 14px; line-height: normal; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  .category { color: var(--accent); }
+  .badge { border: 1px solid #463E58; border-radius: 4px; padding: 1px 6px; color: #CBC5D8; }
+  h3, p { margin: 0; }
+  h3 { font-size: 26px; font-weight: 600; }
+  .summary { font-size: 16px; line-height: 1.6; color: #BCB5CB; }
+  .stack { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+  /* stretch the title link over the whole card, so clicking anywhere opens it */
+  .title { color: inherit; }
+  .title::after { content: ''; position: absolute; inset: 0; }
+  article:has(.title):hover { border-color: #463E58; }
+  .links { position: relative; z-index: 1; align-self: flex-start; display: flex; gap: 20px; font-size: 15px; padding-top: 4px; }
+</style>

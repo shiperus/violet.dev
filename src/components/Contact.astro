@@ -1,0 +1,25 @@
+---
+import { getProfile } from '../lib/content';
+const profile = await getProfile();
+const year = new Date().getFullYear();
+---
+<footer id="contact">
+  <div class="inner">
+    <span class="label">03 / Contact</span>
+    <h2>Hiring for Android, or need a contractor? Let's talk.</h2>
+    <div class="row">
+      {profile.email && <a class="button primary" href={`mailto:${profile.email}`}>{profile.email}</a>}
+      {profile.linkedin && <a class="button" href={profile.linkedin}>LinkedIn</a>}
+      {profile.github && <a class="button" href={profile.github}>GitHub</a>}
+    </div>
+    <p>© {year} CJ · violet.dev</p>
+  </div>
+</footer>
+
+<style>
+  footer { border-top: 1px solid #231F2D; }
+  .inner { max-width: 1200px; margin: 0 auto; padding: 96px 32px 64px; display: flex; flex-direction: column; gap: 24px; }
+  h2 { margin: 0; font-size: clamp(36px, 6vw, 52px); font-weight: 600; letter-spacing: -0.02em; max-width: 760px; line-height: 1.1; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 8px; }
+  p { margin: 0; padding-top: 56px; font-family: var(--font-mono); font-size: 12px; line-height: normal; color: var(--muted); }
+</style>
