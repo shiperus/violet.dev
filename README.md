@@ -11,8 +11,8 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:4321.
+Then open the address shown in the terminal (usually http://localhost:4321).
 
 ## Edit content
 
-While it's running, open http://localhost:4321/keystatic. Changes are saved to files in `src/content` and `public`.
+While it's running, add `/keystatic` to that address (usually http://localhost:4321/keystatic). Changes are saved to files in `src/content` and `public`.
