@@ -1,6 +1,7 @@
 ---
 import '../styles/tokens.css';
 import Header from '../components/Header.astro';
+import Analytics from '@vercel/analytics/astro';
 interface Props { title: string; description: string; image?: string; imageAlt?: string; back?: boolean }
 const {
   title,
@@ -42,5 +43,6 @@ const imageUrl = new URL(image, Astro.site);
       <slot />
     </main>
     <slot name="footer" />
+    <Analytics />
   </body>
 </html>
