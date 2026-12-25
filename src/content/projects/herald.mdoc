@@ -1,0 +1,72 @@
+---
+title: Herald — gaming news bot for Discord
+category: ai
+summary: >-
+  Self-hosted Discord bot that picks out trending gaming news from Reddit,
+  merges duplicate stories and posts news, game reviews and trailers to their
+  own channels. Runs on a Raspberry Pi.
+stack:
+  - Python
+  - discord.py
+  - SQLite
+  - TypeScript
+  - Devvit
+cover: /projects/herald/cover.png
+coverAlt: Herald posting gaming news in a Discord channel
+status: Open source
+github: https://github.com/shiperus/herald-bot
+agentBuilt: true
+featured: true
+draft: false
+order: 3
+intro: >-
+  A Discord bot that helps you keep up to date with the latest game news,
+  trailers and reviews.
+year: '2026'
+facts:
+  - label: Platform
+    value: Discord, Raspberry Pi
+  - label: Stack
+    value: Python, discord.py, RapidFuzz, SQLite, TypeScript, Devvit
+  - label: Data sources
+    value: Reddit, gaming news RSS feeds
+  - label: Status
+    value: Open source on GitHub
+screenshots:
+  - image: /projects/herald/screenshots/0/image.png
+    caption: News post
+  - image: /projects/herald/screenshots/1/image.png
+    caption: Trailer post
+  - image: /projects/herald/screenshots/2/image.png
+    caption: Review post
+  - image: /projects/herald/screenshots/3/image.png
+    caption: Reddit data feed
+---
+## Why I built it
+
+I wanted to keep up with gaming news without much hassle, so I decided to build something that does it for me. The good posts on Reddit are mixed with memes and discussions, and the same headline often shows up in several subreddits.
+
+## How it works
+
+1. Collect: every 4 hours, a small app on Reddit's Devvit platform sends the hot posts from three gaming subreddits to a private Discord channel
+1. Filter: the bot filters out megathreads, image posts, community chatter and low-score posts
+1. Merge and rank: posts about the same story become one, and stories also covered by news outlets rank higher
+1. Post: news, review threads and trailers each go to their own channel, with at most 5 news items per cycle
+
+## Key decisions
+
+### Discord as the bridge
+
+The Raspberry Pi accepts no inbound connections, and the Reddit app has no public URL. Both can reach Discord, so the app drops its data in a private channel and the bot picks it up there. No extra server is needed.
+
+### Catching reworded duplicates
+
+The same story often returns with a different headline. The bot compares titles with fuzzy matching, and the rules change with how far apart the posts are. Trailers get their own check, so trailers for two different games aren't mistaken for one.
+
+### Every decision is recorded
+
+The bot saves its raw input and the reason each post was kept or dropped. After changing a filter, I can replay past data to see which decisions would change.
+
+### A weekly review by an LLM agent
+
+Posting itself uses fixed rules, with no LLM involved. Once a week, an agent reviews the results for duplicates and wrongly dropped posts, and opens a pull request if it finds a real gap. It never commits to the main branch.
