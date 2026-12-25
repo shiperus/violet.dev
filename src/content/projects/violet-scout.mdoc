@@ -1,0 +1,68 @@
+---
+title: Violet Scout — game & app trend research
+category: ai
+summary: >-
+  Tracks what's trending on Steam and Google Play, then uses an LLM agent to
+  turn it into scored product ideas backed by real data. Self-hosted on a
+  Raspberry Pi.
+stack:
+  - Python
+  - FastAPI
+  - HTMX
+  - SQLite
+  - LLM agent
+cover: /projects/violet-scout/cover.png
+coverAlt: Violet Scout dashboard showing a ranked list of game and app ideas
+status: Open source
+github: https://github.com/shiperus/violet-scout
+agentBuilt: true
+featured: true
+draft: false
+order: 2
+intro: >-
+  A self-hosted pipeline that collects game and app trends, suggests six product
+  ideas a week, and drafts a technical spec for the ones I decide to build.
+year: '2026'
+facts:
+  - label: Platform
+    value: Raspberry Pi / Linux
+  - label: Stack
+    value: Python, FastAPI, HTMX, SQLite, Hermes Agent
+  - label: Data sources
+    value: Steam, Google Play
+  - label: Status
+    value: Open source on GitHub
+screenshots:
+  - image: /projects/violet-scout/screenshots/0/image.gif
+    caption: Demo
+  - image: /projects/violet-scout/screenshots/1/image.png
+    caption: ideas
+  - image: /projects/violet-scout/screenshots/2/image.png
+    caption: report
+  - image: /projects/violet-scout/screenshots/3/image.png
+    caption: generated tech design document
+---
+## Why I built it
+
+I wanted to choose what to build next based on evidence instead of guesswork. Checking store charts and reading reviews by hand every week is slow, so I had a pipeline do the collecting and an LLM agent do the first round of analysis.
+
+## How it works
+
+1. Collect: every 6 hours, Python scripts save data from Steam and Google Play
+1. Synthesize: once a week, an agent reads the 7-day changes and proposes 3 game and 3 app ideas, scored on demand, gap and feasibility
+1. Review: I like, reject or edit ideas on the dashboard, and that feedback guides later reports
+1. Spec: moving an idea to Building queues a technical design doc, written in the background
+
+## Key decisions
+
+### Scripts collect, the agent reasons
+
+Fetching data and calculating changes is plain Python and SQL. The agent only reads a small JSON summary and writes JSON back, which keeps LLM usage low.
+
+### LLM output is untrusted until it's checked
+
+Every idea must cite at least two pieces of evidence that exist in that week's data. A validation script rejects reports with made-up references, tied ranks or near-duplicate ideas before anything reaches the database.
+
+### One SQLite database in the middle
+
+The collectors, agent jobs and dashboard share one database instead of calling each other. That's simple enough to run on a Raspberry Pi, and each part can be changed separately.
