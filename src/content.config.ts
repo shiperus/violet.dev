@@ -5,7 +5,7 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.mdoc', base: './src/content/projects' }),
   schema: z.object({
     title:      z.string(),
-    category:   z.enum(['android', 'ai', 'game']),
+    category:   z.enum(['android', 'ai', 'game', 'tools']),
     summary:    z.string(),
     stack:      z.array(z.string()).default([]),
     cover:      z.string().nullish(),
