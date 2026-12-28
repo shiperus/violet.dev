@@ -1,0 +1,72 @@
+---
+title: Tapline — HTTPS debugging proxy
+category: tools
+summary: >-
+  Self-hosted proxy with a web interface to see, replay and mock the network
+  traffic of Android apps and websites. Captures an emulator or Chrome in one
+  click, and can run on a Raspberry Pi.
+stack:
+  - TypeScript
+  - Node.js
+  - Fastify
+  - React
+  - Vite
+cover: /projects/tapline/cover.png
+coverAlt: Tapline showing a list of captured network requests
+status: Open source
+github: https://github.com/shiperus/tapline
+agentBuilt: false
+featured: true
+draft: false
+order: 4
+intro: >-
+  A self-hosted HTTPS debugging proxy for looking inside the network traffic of
+  the apps and websites you build, and faking responses to test them.
+year: '2026'
+facts:
+  - label: Platform
+    value: Windows, Raspberry Pi
+  - label: Stack
+    value: TypeScript, Node.js, Fastify, mockttp, React, Vite
+  - label: Captures
+    value: Android emulators and phones, Chrome
+  - label: Status
+    value: Open source on GitHub
+screenshots:
+  - image: /projects/tapline/screenshots/0/image.gif
+    caption: Demo
+  - image: /projects/tapline/screenshots/1/image.png
+    caption: Live traffic
+  - image: /projects/tapline/screenshots/2/image.png
+    caption: Mock rules
+  - image: /projects/tapline/screenshots/3/image.png
+    caption: Connect a device
+---
+## Why I built it
+
+I was curious about how HTTPS debugging tools work, so I tried building one. I also wanted my own version that I can self-host and change whenever I need to.
+
+## How it works
+
+1. Connect: Tapline finds Android devices through adb and sets their proxy, or opens a separate Chrome window
+1. Capture: requests pass through the proxy, which reads HTTPS using its own certificate
+1. Inspect: traffic appears live in the web interface over a WebSocket
+1. Mock or replay: return a fake response for a URL, or send a captured request again
+
+## Key decisions
+
+### Failed connections are shown
+
+Apps that don't trust the certificate, or that use certificate pinning, can't be read. Tapline lists those connections with the likely reason, so missing traffic isn't a mystery.
+
+### Traffic stays in memory
+
+Captured traffic can contain tokens, so it isn't saved to a database. Tapline keeps the latest 5,000 requests and drops older response bodies when they take up too much memory, which also suits a Raspberry Pi.
+
+### Reaching emulators from a Raspberry Pi
+
+The emulator runs on my computer, but Tapline can run on the Pi. An SSH tunnel lets the Pi control the emulator through adb, while the app's traffic goes straight to the Pi.
+
+### Limited access by default
+
+There is no login yet, so only the computer running Tapline and addresses I allow can use the controls. Requests with unknown host names are refused, which stops other websites from reading the traffic.

@@ -11,6 +11,7 @@ const filters = [
   { id: 'android', label: 'Android' },
   { id: 'ai', label: 'AI & automation' },
   { id: 'game', label: 'Games' },
+  { id: 'tools', label: 'Developer tools' },
 // Hide filters that have no projects.
 ].filter(({ id }) => id === 'all' || projects.some((project) => project.data.category === id));
 ---

@@ -22,6 +22,7 @@ export default config({
                         { label: 'Android', value: 'android' },
                         { label: 'AI & automation', value: 'ai' },
                         { label: 'Game', value: 'game' },
+                        { label: 'Developer tools', value: 'tools' },
                       ] }),
         summary:    fields.text({ label: 'Card summary', multiline: true, validation: { length: { min: 1, max: 280 } } }),
         stack:      fields.array(fields.text({ label: 'Tech' }), { label: 'Stack', itemLabel: p => p.value }),
